@@ -6,6 +6,7 @@
 #include <fstream>
 #include "Hooking.h"
 #include "Logging.h"
+#include "GameVersion.h"
 
 bool g_isEnhanced;
 uint32_t VanillaPackFileArray_Size;
@@ -95,8 +96,19 @@ static void EnhancedPatch() {
 
 	DWORD oldProtect;
 	// Direct size
-	auto address = MemScanner::FindPatternBmh("48 81 f9 ? ? ? ? 74 ? 48 83 3c ca 00");
-	address += 3;
+
+	constexpr FileVersion VERSION_1_1013_17_E { 1, 0, 1013, 17 }; // Mansions DLC
+
+	uint8_t* address;
+	if (GetCurrentProcessVersionComparable() >= VERSION_1_1013_17_E.ToComparable()) {
+		address = MemScanner::FindPatternBmh("49 83 c3 ? 48 81 f9 ? ? ? ? 75 ? eb");
+		address += 7;
+	}
+	else {
+		address = MemScanner::FindPatternBmh("48 81 f9 ? ? ? ? 74 ? 48 83 3c ca 00");
+		address += 3;
+	}
+	
 	VirtualProtect(address, sizeof(uint32_t), PAGE_EXECUTE_READWRITE, &oldProtect);
 	VanillaPackFileArray_Size = *(uint32_t*)address;
 	*(uint32_t*)address = PackFileArray_Size;
@@ -175,7 +187,7 @@ void AdjustPackFileArrayLimit()
 		patternPairs = {
 			// Data
 			{ "48 8d 15 ? ? ? ? 48 8b 3c ca 48 8b 2f", 3 },
-			{ "48 8d 15 ? ? ? ? 48 83 7c ca e8 00 74", 3 }, 
+			{ "41 ? ? ? ? ? ? ? ? ? ? 41 bb ? ? ? ? ? 8d ?", 20 }, 
 			{ "48 8d 3d ? ? ? ? 48 8b 0c cf 48 85 c9", 3 },
 			{ "48 8d 3d ? ? ? ? 48 8b 0c 39 48 85 c9", 3 },
 			{ "89 c0 48 8d 0d ? ? ? ? 48 8b 0c c1 48 85 c9 74", 5 },
