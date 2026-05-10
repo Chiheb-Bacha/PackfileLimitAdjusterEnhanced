@@ -143,6 +143,7 @@
   <ItemGroup>
     <ClInclude Include="framework.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="GameVersion.h" />
     <ClInclude Include="Hooking.h" />
     <ClInclude Include="Logging.h" />
     <ClInclude Include="MemScanner.h" />
