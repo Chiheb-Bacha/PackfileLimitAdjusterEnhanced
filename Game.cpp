@@ -97,10 +97,15 @@ static void EnhancedPatch() {
 	DWORD oldProtect;
 	// Direct size
 
-	constexpr FileVersion VERSION_1_1013_17_E { 1, 0, 1013, 17 }; // Mansions DLC
+	constexpr FileVersion VERSION_1_1013_17_E{ 1, 0, 1013, 17 }; // Mansions DLC
+	constexpr FileVersion VERSION_1_1158_13_E{ 1, 0, 1158, 13 }; // Kortz Center DLC
 
 	uint8_t* address;
-	if (GetCurrentProcessVersionComparable() >= VERSION_1_1013_17_E.ToComparable()) {
+	if (GetCurrentProcessVersionComparable() >= VERSION_1_1158_13_E.ToComparable()) {
+		address = MemScanner::FindPatternBmh("48 83 C6 ? 48 81 F9");
+		address += 7;
+	}
+	else if (GetCurrentProcessVersionComparable() >= VERSION_1_1013_17_E.ToComparable()) {
 		address = MemScanner::FindPatternBmh("49 83 c3 ? 48 81 f9 ? ? ? ? 75 ? eb");
 		address += 7;
 	}
