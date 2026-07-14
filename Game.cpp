@@ -14,6 +14,9 @@ uint32_t VanillaPackFileArray_InConfigFile_Size;
 uint32_t PackFileArray_Size;
 void** newArray;
 
+constexpr FileVersion VERSION_1_1013_17_E{ 1, 0, 1013, 17 }; // Mansions DLC
+constexpr FileVersion VERSION_1_1158_13_E{ 1, 0, 1158, 13 }; // Kortz Center DLC
+
 static void(*g_origSetStreamingInterface)(char*);
 
 static void SetStreamingInterface(char* si)
@@ -96,9 +99,6 @@ static void EnhancedPatch() {
 
 	DWORD oldProtect;
 	// Direct size
-
-	constexpr FileVersion VERSION_1_1013_17_E{ 1, 0, 1013, 17 }; // Mansions DLC
-	constexpr FileVersion VERSION_1_1158_13_E{ 1, 0, 1158, 13 }; // Kortz Center DLC
 
 	uint8_t* address;
 	if (GetCurrentProcessVersionComparable() >= VERSION_1_1158_13_E.ToComparable()) {
@@ -192,7 +192,6 @@ void AdjustPackFileArrayLimit()
 		patternPairs = {
 			// Data
 			{ "48 8d 15 ? ? ? ? 48 8b 3c ca 48 8b 2f", 3 },
-			{ "41 ? ? ? ? ? ? ? ? ? ? 41 bb ? ? ? ? ? 8d ?", 20 }, 
 			{ "48 8d 3d ? ? ? ? 48 8b 0c cf 48 85 c9", 3 },
 			{ "48 8d 3d ? ? ? ? 48 8b 0c 39 48 85 c9", 3 },
 			{ "89 c0 48 8d 0d ? ? ? ? 48 8b 0c c1 48 85 c9 74", 5 },
@@ -224,6 +223,9 @@ void AdjustPackFileArrayLimit()
 			{ "48 89 3d ? ? ? ? b9 ? ? ? ? ba ? ? ? ? e8 ? ? ? ? b9 ? ? ? ? 0f 1f 40 00", 3},
 			{ "48 89 35 ? ? ? ? b9 ? ? ? ? ba ? ? ? ? e8 ? ? ? ? b9 ? ? ? ? 48 c7 44 08", 3},
 		};
+
+		patternPairs.emplace_back(GetCurrentProcessVersionComparable() >= VERSION_1_1158_13_E.ToComparable() ?
+			PatternPair{ "BF ? ? ? ? BE ? ? ? ? 4C 8D 05", 13 } : PatternPair{ "41 ? ? ? ? ? ? ? ? ? ? 41 bb ? ? ? ? ? 8d", 20 });
 	}
 	else {
 		patternPairs = {
